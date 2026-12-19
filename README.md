@@ -47,9 +47,9 @@ The container runs one sync pass, logs `added`, `updated`, `skipped`, and chunk 
 
 ## Daily Job Logs
 
-- **Platform**: Render / Railway / DigitalOcean *(cập nhật tên nền tảng bạn deploy)*
-- **Schedule**: Daily (`0 2 * * *` UTC)
-- **Logs / Last Run Artifact**: `<dán link logs hoặc file log của bạn vào đây>`
+- **Platform**: GitHub Actions (Dockerized daily workflow in `.github/workflows/daily-sync.yml`)
+- **Schedule**: Daily (`0 2 * * *` UTC) + manual `workflow_dispatch`
+- **Logs & Last Run Artifact**: https://github.com/sHawkinss/KB_RAG/actions/workflows/daily-sync.yml
 
 ## Sanity Check Screenshot
 
