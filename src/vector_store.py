@@ -16,7 +16,7 @@ SYSTEM_PROMPT = """You are OptiBot, the customer-support bot for OptiSigns.com.
 
 
 def get_gemini_client(api_key: str | None = None) -> genai.Client:
-    key = api_key or os.getenv("API_KEY") or os.getenv("GEMINI_API_KEY")
+    key = (api_key or os.getenv("API_KEY") or os.getenv("GEMINI_API_KEY") or "").strip()
     if not key:
         raise ValueError("Missing API_KEY (or GEMINI_API_KEY) environment variable.")
     return genai.Client(api_key=key)
@@ -27,16 +27,18 @@ def get_or_create_store(
     store_name: str | None = None,
     display_name: str = "optibot-kb-store",
 ) -> str:
-    if store_name:
-        return store_name
+    clean_store = (store_name or "").strip()
+    clean_display = display_name.strip()
+    if clean_store:
+        return clean_store
 
     for store in client.file_search_stores.list():
-        if getattr(store, "display_name", None) == display_name:
+        if getattr(store, "display_name", None) == clean_display:
             print(f"Reusing existing File Search Store: {store.name}")
             return store.name
 
     created = client.file_search_stores.create(
-        config={"display_name": display_name}
+        config={"display_name": clean_display}
     )
     print(f"Created new File Search Store: {created.name}")
     return created.name
@@ -185,11 +187,11 @@ def ask_optibot(
     model: str | None = None,
 ) -> str:
     client = get_gemini_client()
-    resolved_model = model or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    resolved_model = (model or os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite").strip()
     resolved_store = get_or_create_store(
         client=client,
         store_name=store_name or os.getenv("FILE_SEARCH_STORE_NAME") or None,
-        display_name=os.getenv("STORE_DISPLAY_NAME", "optibot-kb-store"),
+        display_name=(os.getenv("STORE_DISPLAY_NAME") or "optibot-kb-store").strip(),
     )
 
     response = client.models.generate_content(
